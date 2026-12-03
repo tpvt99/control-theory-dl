@@ -1,0 +1,17 @@
+# Research areas for `paperhub trend`. Each area is a list of words/phrases; a paper matches if its title or
+# abstract contains ANY of them (single words also match longer forms, e.g. "agent" finds "agents"; quoted = exact phrase).
+[areas]
+llm_agents       = ['"LLM agent"', '"LLM agents"', "agentic", '"tool use"', '"web agent"', '"language agent"', '"computer use"']
+self_improvement = ['"self-improvement"', '"self-improving"', '"self-play"', '"self-evolving"', '"self-refine"', '"self-training"', '"self-rewarding"']
+reasoning_rl     = ['"verifiable rewards"', "RLVR", '"chain-of-thought"', '"reasoning model"', '"reasoning models"']
+hardness_limits  = ["hardness", '"NP-hard"', '"lower bound"', '"lower bounds"', "impossibility", '"computational complexity"', '"provably hard"']
+vision_3d        = ['"Gaussian splatting"', "NeRF", '"3D reconstruction"', '"novel view synthesis"', '"point cloud"', '"point clouds"', '"depth estimation"']
+robot_learning   = ['"imitation learning"', '"vision-language-action"', '"robot manipulation"', '"diffusion policy"', '"sim-to-real"', '"robot learning"']
+navigation_slam  = ["navigation", "SLAM", '"visual odometry"', '"mobile robot"', '"mobile manipulation"', '"household robot"', '"embodied navigation"']
+efficient_edge   = ['"on-device"', '"edge devices"', '"edge device"', "quantization", "distillation", '"efficient inference"', '"model compression"', "pruning"]
+new_benchmarks   = ['"a new benchmark"', '"novel benchmark"', '"benchmark for"', '"we introduce a benchmark"', '"we present a benchmark"', '"failure modes"', "audit"]
+nlp_classic      = ['"machine translation"', "summarization", '"retrieval-augmented"', '"long-context"', '"question answering"']
+
+# control + learning (added 2026-12-02)
+control_learning = ['"Lyapunov"', '"control barrier"', '"model predictive control"', '"optimal control"', '"system identification"', '"closed-loop stability"', '"stability guarantee"', '"stability guarantees"']
+safe_rl          = ['"safe reinforcement learning"', '"safe RL"', '"constrained reinforcement learning"', '"safety filter"', '"shielding"']

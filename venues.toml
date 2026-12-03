@@ -1,13 +1,259 @@
-# Add a venue here, then run:  python3 -m paperhub sync <name>
-# kinds: pmlr | nips | openreview.   (arXiv is date-based, see [arxiv] and `paperhub arxiv`)
-icml2024   = { kind = "pmlr", volume = "v235", venue = "ICML", year = 2024 }
-icml2025   = { kind = "pmlr", volume = "v267", venue = "ICML", year = 2025 }
-corl2024   = { kind = "pmlr", volume = "v270", venue = "CoRL", year = 2024 }
-l4dc2025   = { kind = "pmlr", volume = "v283", venue = "L4DC", year = 2025 }
-neurips2024 = { kind = "nips", year = 2024 }
-neurips2025 = { kind = "nips", year = 2025 }
-iclr2025   = { kind = "openreview", venueid = "ICLR.cc/2025/Conference", venue = "ICLR", year = 2025 }
+# Venue registry. One table per venue series; `editions` maps year -> adapter params.
+#
+#   kind       adapter in paperhub/sources/ (pmlr nips cvf ecva acl rss jmlr openreview), "none" = no adapter
+#   field      ML | CV | NLP | Robotics | Control | Theory | Optimization
+#   frequency  how often new papers appear: daily | weekly | monthly | yearly | biennial
+#   release    month the open proceedings are usually out (13 = January next year); flags MISSING editions
+#   min_papers sanity floor for one edition; a sync below it is reported as LOW (adapter broken
+#              or proceedings incomplete)
+#
+# Add a new year: put it in `editions`, then `python3 -m paperhub sync ICML:2027`.
+# `python3 -m paperhub venues` shows coverage and what is missing.
 
+# ---------------------------------------------------------------- arXiv (daily, date-based)
 [arxiv]
 kind = "arxiv"
+field = "all"
+frequency = "daily"
+desc = "Preprints. ~500-700 new papers/weekday in these categories; most venue papers appear here first."
 categories = ["cs.LG", "cs.AI", "cs.RO", "cs.CL", "cs.CV", "stat.ML", "eess.SY", "math.OC"]
+
+# ---------------------------------------------------------------- Machine learning
+[NeurIPS]
+kind = "nips"
+field = "ML"
+frequency = "yearly"
+release = 13         # 13 = January of the next year: papers.nips.cc fills in after the Dec conference
+min_papers = 4000
+desc = "Neural Information Processing Systems: largest general ML venue (Dec)."
+# 2025: papers.nips.cc only has the Creative AI track so far -> main track from OpenReview.
+# Switch back to {} once papers.nips.cc has the full proceedings.
+editions = { 2024 = {}, 2025 = { kind = "openreview", venueid = "NeurIPS.cc/2025/Conference" } }
+
+[ICML]
+kind = "pmlr"
+field = "ML"
+frequency = "yearly"
+release = 7
+min_papers = 2000
+desc = "International Conference on Machine Learning (Jul)."
+editions = { 2024 = { volume = "v235" }, 2025 = { volume = "v267" }, 2026 = { volume = "v306" } }
+
+[ICLR]
+kind = "openreview"
+field = "ML"
+frequency = "yearly"
+release = 1          # accepted papers public on OpenReview ~Jan; reviews visible from Nov
+min_papers = 2000
+desc = "International Conference on Learning Representations (Apr/May). Reviews + abstracts on OpenReview (login); titles/PDFs without login at proceedings.iclr.cc (edition params: kind=nips, base, source=iclr)."
+editions = { 2025 = { venueid = "ICLR.cc/2025/Conference" }, 2026 = { venueid = "ICLR.cc/2026/Conference" } }
+
+[TMLR]
+kind = "openreview"
+field = "ML"
+frequency = "weekly"
+min_papers = 500
+desc = "Transactions on Machine Learning Research: rolling journal on OpenReview; needs login."
+editions = { 2026 = { venueid = "TMLR" } }
+
+[JMLR]
+kind = "jmlr"
+field = "ML"
+frequency = "monthly"
+min_papers = 100
+desc = "Journal of Machine Learning Research: open journal, publishes continuously."
+editions = { 2025 = { volume = 26 }, 2026 = { volume = 27 } }
+
+[AISTATS]
+kind = "pmlr"
+field = "ML"
+frequency = "yearly"
+release = 5
+min_papers = 400
+desc = "AI and Statistics (May): probabilistic ML, statistics, optimization."
+editions = { 2025 = { volume = "v258" }, 2026 = { volume = "v300" } }
+
+[UAI]
+kind = "pmlr"
+field = "ML"
+frequency = "yearly"
+release = 8
+min_papers = 200
+desc = "Uncertainty in AI (Jul/Aug): probabilistic modeling, causality, decision making."
+editions = { 2024 = { volume = "v244" }, 2025 = { volume = "v286" }, 2026 = { volume = "v337" } }
+
+[COLT]
+kind = "pmlr"
+field = "Theory"
+frequency = "yearly"
+release = 7
+min_papers = 150
+desc = "Conference on Learning Theory (Jun/Jul): learning theory incl. control/RL theory."
+editions = { 2024 = { volume = "v247" }, 2025 = { volume = "v291" }, 2026 = { volume = "v336" } }
+
+# ---------------------------------------------------------------- Control + learning
+[L4DC]
+kind = "pmlr"
+field = "Control"
+frequency = "yearly"
+release = 7
+min_papers = 100
+desc = "Learning for Dynamics and Control (Jun): the core learning-for-control venue."
+editions = { 2024 = { volume = "v242" }, 2025 = { volume = "v283" }, 2026 = { volume = "v331" } }
+
+# ---------------------------------------------------------------- Robotics
+[CoRL]
+kind = "pmlr"
+field = "Robotics"
+frequency = "yearly"
+release = 12         # conference Nov, PMLR volume ~Dec-Jan
+min_papers = 200
+desc = "Conference on Robot Learning (Nov)."
+editions = { 2024 = { volume = "v270" }, 2025 = { volume = "v305" } }
+
+[RSS]
+kind = "rss"
+field = "Robotics"
+frequency = "yearly"
+release = 7
+min_papers = 100
+desc = "Robotics: Science and Systems (Jul). Abstracts fetched per paper."
+editions = { 2024 = { number = "rss20" }, 2025 = { number = "rss21" }, 2026 = { number = "rss22" } }
+
+# ---------------------------------------------------------------- Computer vision
+[CVPR]
+kind = "cvf"
+field = "CV"
+frequency = "yearly"
+release = 6
+min_papers = 2000
+desc = "Computer Vision and Pattern Recognition (Jun): largest CV venue."
+editions = { 2025 = {}, 2026 = {} }
+
+[ICCV]
+kind = "cvf"
+field = "CV"
+frequency = "biennial"   # odd years
+release = 10
+min_papers = 1500
+desc = "International Conference on Computer Vision (Oct, odd years)."
+editions = { 2025 = {} }
+
+[ECCV]
+kind = "ecva"
+field = "CV"
+frequency = "biennial"   # even years
+release = 10
+min_papers = 2000
+desc = "European Conference on Computer Vision (Sep/Oct, even years)."
+editions = { 2024 = {}, 2026 = {} }
+
+[WACV]
+kind = "cvf"
+field = "CV"
+frequency = "yearly"
+release = 3
+min_papers = 500
+desc = "Winter Conference on Applications of Computer Vision (Feb/Mar)."
+editions = { 2026 = {} }
+
+# ---------------------------------------------------------------- NLP (ACL Anthology, with abstracts)
+[ACL]
+kind = "acl"
+field = "NLP"
+frequency = "yearly"
+release = 7
+min_papers = 1000
+desc = "Annual Meeting of the ACL (Jul): top NLP venue. Main conference long + short papers."
+editions = { 2025 = { collection = "2025.acl", volumes = ["long", "short"] }, 2026 = { collection = "2026.acl", volumes = ["long", "short"] } }
+
+[EMNLP]
+kind = "acl"
+field = "NLP"
+frequency = "yearly"
+release = 11
+min_papers = 1000
+desc = "Empirical Methods in NLP (Nov)."
+editions = { 2025 = { collection = "2025.emnlp", volumes = ["main"] }, 2026 = { collection = "2026.emnlp", volumes = ["main"] } }
+
+[NAACL]
+kind = "acl"
+field = "NLP"
+frequency = "irregular"   # not held every year (no 2026 collection in the Anthology)
+min_papers = 500
+desc = "North American ACL (Apr/May)."
+editions = { 2025 = { collection = "2025.naacl", volumes = ["long", "short"] } }
+
+[EACL]
+kind = "acl"
+field = "NLP"
+frequency = "yearly"
+release = 3
+min_papers = 200
+desc = "European ACL (Mar)."
+editions = { 2026 = { collection = "2026.eacl", volumes = ["long", "short"] } }
+
+[Findings]
+kind = "acl"
+field = "NLP"
+frequency = "yearly"
+release = 7
+min_papers = 1000
+desc = "Findings of ACL/EMNLP/NAACL/EACL: accepted-to-Findings papers (lower bar than main, large)."
+editions = { 2025 = { collection = "2025.findings", volumes = ["acl", "emnlp", "naacl"] }, 2026 = { collection = "2026.findings", volumes = ["eacl", "acl", "emnlp"] } }
+
+# ---------------------------------------------------------------- Known gaps (no adapter)
+# Listed so `paperhub venues` shows what is NOT covered. Most of these papers are also on arXiv.
+[ICRA]
+kind = "none"
+field = "Robotics"
+frequency = "yearly"
+desc = "IEEE ICRA: paywalled (IEEE Xplore). Covered via arXiv cs.RO."
+
+[IROS]
+kind = "none"
+field = "Robotics"
+frequency = "yearly"
+desc = "IEEE/RSJ IROS: paywalled. Covered via arXiv cs.RO."
+
+[CDC]
+kind = "none"
+field = "Control"
+frequency = "yearly"
+desc = "IEEE Conference on Decision and Control: paywalled. Covered via arXiv eess.SY / math.OC."
+
+[ACC]
+kind = "none"
+field = "Control"
+frequency = "yearly"
+desc = "American Control Conference: paywalled. Covered via arXiv eess.SY."
+
+[IEEE-TAC]
+kind = "none"
+field = "Control"
+frequency = "monthly"
+desc = "IEEE Transactions on Automatic Control: paywalled. TODO: metadata via Crossref/OpenAlex."
+
+[Automatica]
+kind = "none"
+field = "Control"
+frequency = "monthly"
+desc = "Automatica (Elsevier): paywalled. TODO: metadata via Crossref/OpenAlex."
+
+[T-RO]
+kind = "none"
+field = "Robotics"
+frequency = "monthly"
+desc = "IEEE Transactions on Robotics: paywalled. TODO: metadata via Crossref/OpenAlex."
+
+[AAAI]
+kind = "none"
+field = "ML"
+frequency = "yearly"
+desc = "AAAI: open (ojs.aaai.org) but no adapter yet. TODO."
+
+[IJCAI]
+kind = "none"
+field = "ML"
+frequency = "yearly"
+desc = "IJCAI: open (ijcai.org/proceedings) but no adapter yet. TODO."

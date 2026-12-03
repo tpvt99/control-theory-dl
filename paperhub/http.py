@@ -1,22 +1,30 @@
 import time
 import requests
 
-UA = "paperhub/0.1 (personal research tool; mailto:scholaraskswhy@gmail.com)"
+UA = "paperhub/0.1 (personal research tool)"
 _last = {}
+_session = requests.Session()   # keep-alive: reuse connections per host (faster, gentler on sites)
 
 
-def get(url, delay=1.0, stream=False, **kw):
-    """Polite GET: per-host minimum delay, retries on 429/5xx."""
+def get(url, delay=1.0, stream=False, tries=6, timeout=60, **kw):
+    """Polite GET: per-host minimum delay; retries on 429/5xx and network timeouts."""
     host = url.split("/")[2]
-    for attempt in range(5):
+    err = None
+    for attempt in range(tries):
         wait = delay - (time.time() - _last.get(host, 0))
         if wait > 0:
             time.sleep(wait)
         _last[host] = time.time()
-        r = requests.get(url, headers={"User-Agent": UA}, timeout=60, stream=stream, **kw)
+        try:
+            r = _session.get(url, headers={"User-Agent": UA}, timeout=timeout, stream=stream, **kw)
+        except (requests.ConnectionError, requests.Timeout) as e:
+            err = e
+            time.sleep(10 * (attempt + 1))
+            continue
         if r.status_code in (429, 500, 502, 503, 504):
-            time.sleep(5 * (attempt + 1))
+            err = requests.HTTPError(f"HTTP {r.status_code}")
+            time.sleep(10 * (attempt + 1))
             continue
         r.raise_for_status()
         return r
-    r.raise_for_status()
+    raise err

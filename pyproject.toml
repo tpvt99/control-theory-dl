@@ -1,0 +1,17 @@
+[project]
+name = "a-control-theory-ai-paper"
+version = "0.1.0"
+description = "paperhub: fetch, rank and summarize ML/AI/robotics/control papers"
+readme = "README.md"
+authors = [
+    { name = "Tran PHong", email = "noreply@noreply.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "openreview-py>=2.9.4",
+    "requests>=2.34.2",
+    "truststore>=0.10.5",
+]
+
+[tool.uv]
+package = false   # plain app: run with `uv run python -m paperhub ...`

@@ -1,5 +1,9 @@
-data/
+# database/: records/ is committed (source of truth); the indexes next to it are rebuilt from it
+database/*
+!database/records/
 __pycache__/
 *.pyc
 .venv/
 .env
+*.tmp
+raw-data/

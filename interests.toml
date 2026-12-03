@@ -1,0 +1,66 @@
+# What the daily digest ranks highest. Edit freely: weights are relative, keywords are
+# case-insensitive whole-phrase matches on title (counts double) and abstract.
+# A paper's score = sum over topics of weight * (2 if a keyword is in the title else 0
+#                   + min(#abstract keyword hits, 3) * 0.5)  +  category bonus.
+
+[topics.control_learning]
+weight = 3.0
+keywords = ["lyapunov", "control barrier", "barrier function", "model predictive control", "mpc",
+  "system identification", "koopman", "closed-loop", "stability guarantee", "stabiliz", "robust control",
+  "lqr", "linear quadratic", "optimal control", "data-driven control", "safe reinforcement learning",
+  "safe rl", "contraction", "reachability", "adaptive control", "fundamental lemma", "deepc",
+  "port-hamiltonian", "lagrangian neural", "hamiltonian neural", "sim-to-real", "domain randomization",
+  "differentiable mpc", "certified", "verification of neural"]
+
+[topics.robot_learning]
+weight = 2.0
+keywords = ["imitation learning", "behavior cloning", "diffusion policy", "action chunking",
+  "vision-language-action", "vla", "manipulation", "locomotion", "embodied", "world model",
+  "motion planning", "trajectory optimization", "humanoid", "dexterous", "robot foundation model"]
+
+[topics.rl_theory]
+weight = 2.0
+keywords = ["reinforcement learning", "policy gradient", "sample complexity", "markov decision",
+  "offline rl", "model-based rl", "actor-critic", "q-learning", "bandit", "regret"]
+
+[topics.optimization_theory]
+weight = 1.5
+keywords = ["convergence rate", "nonconvex", "convex optimization", "stochastic gradient",
+  "bilevel", "minimax", "first-order method", "mirror descent", "polyak", "acceleration"]
+
+[topics.learning_theory]
+weight = 1.5
+keywords = ["generalization bound", "in-context learning", "transformer expressivity",
+  "theoretical analysis", "we prove", "lower bound", "sample efficiency"]
+
+[topics.foundation_models]
+weight = 1.0
+keywords = ["large language model", "llm", "reasoning", "planning with llm", "agent", "multimodal",
+  "vision-language model", "chain-of-thought"]
+
+[topics.vision]
+weight = 0.7
+keywords = ["3d reconstruction", "video generation", "diffusion model", "segmentation", "gaussian splatting"]
+
+# Bonus per arXiv category the paper is listed in (primary or cross-list)
+[categories]
+"eess.SY" = 2.0
+"math.OC" = 1.0
+"cs.RO" = 1.0
+"stat.ML" = 0.5
+
+# Papers close to the directions in research/directions.md. Keep in sync with its active directions.
+[topics.active_directions]
+weight = 3.0
+keywords = ["generalized lyapunov", "multi-step lyapunov", "lyapunov function", "region of attraction", "stability certificate",
+  "certified region", "neural lyapunov", "neural controller", "stabilizing neural", "certifying stability", "k-induction",
+  "forward invariance", "sampling-based verification", "verification of neural", "falsification"]
+
+# Track B (computer vision, scoping) in research/directions.md. Drop or narrow once a question is chosen.
+[topics.track_b_vision]
+weight = 2.0
+keywords = ["transparent object", "reflective surface", "depth estimation", "test-time adaptation", "gaussian splatting"]
+
+# fetch_per_day: PDFs downloaded + converted per run (mechanical, no tokens).
+[reading]
+fetch_per_day = 150
