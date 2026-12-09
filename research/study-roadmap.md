@@ -49,8 +49,8 @@ Missed a day: continue where you stopped; don't double up.
 | Day | Date | Study | Done when you have |
 |---|---|---|---|
 | 1 | Fri 12-04 | P p.1-3: abstract, intro, setup | written the system, policy, cost, goal, and a list of unknown words |
-| 2 | Sat 12-05 | MML linear algebra: eigenvalues, eigenvectors | simulated a stable and an unstable 2x2 `x+ = Ax` and explained why |
-| 3 | Sun 12-06 | MML: positive definite matrices | derived by hand `V(x+) - V(x)` for `V = x'Px`, `x+ = Ax` |
+| 2 | Sat 12-05 | Self-check on eigenvalues (20 min, no book), then Boyd & Vandenberghe: convex sets | simulated a stable and an unstable 2x2 `x+ = Ax`; shown the positive semidefinite matrices form a convex set |
+| 3 | Sun 12-06 | Positive definite matrices and linear matrix inequalities (Boyd & Vandenberghe) | derived by hand `V(x+) - V(x)` for `V = x'Px`, `x+ = Ax`, and said why finding `P` is a convex problem |
 | 4 | Mon 12-07 | [Tedrake, Lyapunov](https://underactuated.csail.mit.edu/lyapunov.html): the main idea | stated a discrete-time Lyapunov theorem |
 | 5 | Tue 12-08 | Epsilon-delta definition of stability | proved stability of `x+ = 0.5x` from the definition |
 | 6 | Wed 12-09 | Discounted cost, value function, Bellman equation | computed J for scalar `x+ = ax`, cost `x^2`, and checked Bellman |
@@ -66,3 +66,11 @@ Missed a day: continue where you stopped; don't double up.
 ## Progress log
 - 2026-12-03: created. Nothing completed yet.
 - 2026-12-03: Mathematics for ML (Part I) replaces 18.06 + 18.05 as the main Phase 0 text. It does not cover proofs/analysis, differential equations or control (Phase 1), or deeper optimization and probability (Phases 2-4).
+- 2026-12-04: priority confirmed: theory, math, RL and general ML/AI first. Distributed training on 4 GPUs is a later side skill, learned when an experiment needs it; the daily plan is unchanged.
+- 2026-12-04: owner reports Mathematics for ML finished (Phase 0 main text); proofs/analysis practice still open. Days 2-3 of the daily plan changed to start Boyd & Vandenberghe.
+
+## Optimization reading order (found by web search 2026-12-04; contents not read)
+1. [Boyd & Vandenberghe, Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/): main book.
+2. [Garrigos & Gower, convergence theorems for gradient methods](https://arxiv.org/abs/2301.11235): proofs for GD and SGD.
+3. [Bubeck, Convex Optimization: Algorithms and Complexity](https://arxiv.org/abs/1405.4980): rates and limits.
+4. [Jain & Kar, Non-convex Optimization for ML](https://arxiv.org/abs/1712.07897): non-convex problems.

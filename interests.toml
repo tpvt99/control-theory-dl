@@ -10,12 +10,13 @@ keywords = ["lyapunov", "control barrier", "barrier function", "model predictive
   "lqr", "linear quadratic", "optimal control", "data-driven control", "safe reinforcement learning",
   "safe rl", "contraction", "reachability", "adaptive control", "fundamental lemma", "deepc",
   "port-hamiltonian", "lagrangian neural", "hamiltonian neural", "sim-to-real", "domain randomization",
-  "differentiable mpc", "certified", "verification of neural"]
+  "differentiable mpc", "certified", "verification of neural", "hamilton-jacobi", "reach-avoid", "safety filter",
+  "safety critic", "barrier-value", "control barrier-value"]
 
 [topics.robot_learning]
 weight = 2.0
 keywords = ["imitation learning", "behavior cloning", "diffusion policy", "action chunking",
-  "vision-language-action", "vla", "manipulation", "locomotion", "embodied", "world model",
+  "manipulation", "locomotion", "embodied", "world model",
   "motion planning", "trajectory optimization", "humanoid", "dexterous", "robot foundation model"]
 
 [topics.rl_theory]
@@ -41,6 +42,19 @@ keywords = ["large language model", "llm", "reasoning", "planning with llm", "ag
 [topics.vision]
 weight = 0.7
 keywords = ["3d reconstruction", "video generation", "diffusion model", "segmentation", "gaussian splatting"]
+
+# Papers that claim a formal result. Boosts theory over pure benchmark numbers in every area.
+[topics.guarantees]
+weight = 1.5
+keywords = ["theorem", "provabl", "guarantee", "certificate", "finite-sample", "high probability", "almost surely",
+  "regret bound", "convergence guarantee", "sample complexity bound"]
+
+# Track B candidate B4 (research/directions.md): VLA / world-action models, the current robot-learning trend.
+# Kept at full weight on purpose (owner, 2026-12-07): follow the state of the art. Narrow once B4 has a question.
+[topics.vla_trend]
+weight = 2.0
+keywords = ["vision-language-action", "vla", "world action model", "world-action model", "robot foundation model",
+  "generalist robot policy", "generalist policy"]
 
 # Bonus per arXiv category the paper is listed in (primary or cross-list)
 [categories]

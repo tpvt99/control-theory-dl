@@ -11,10 +11,10 @@ for abstracts (RSS, JMLR) can skip them.
 import html
 import re
 
-from . import acl, cvf, ecva, jmlr, nips, openreview, pmlr, rss
+from . import acl, cvf, ecva, jmlr, nips, openalex, openreview, pmlr, rss
 
 KINDS = {"pmlr": pmlr, "nips": nips, "cvf": cvf, "ecva": ecva, "acl": acl,
-         "rss": rss, "jmlr": jmlr, "openreview": openreview}
+         "rss": rss, "jmlr": jmlr, "openreview": openreview, "openalex": openalex}
 
 
 def clean(s):

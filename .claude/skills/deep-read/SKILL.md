@@ -18,7 +18,10 @@ A deep read answers "how does it work, where is it weak, what can I do with it, 
 - By topic or title: `uv run python -m paperhub search "<words>" [--venue ICML --year 2026]`, show the owner
   the top few, and let them choose. Never pick for them when several fit.
 - The note goes to the `deep-read:` path that `paper` prints (`research/deepreads/<source>/<venue>/<year>/<id>.md`).
-  Create the folders. If the file exists, update it: don't start over.
+  Create the folders. If that path shows `[exists]`, open the note first:
+  - `status: done`: the paper is already read. Show the owner its "In short" lines and ask what to add (a section to deepen, a newer
+    version, a related paper). Re-read the whole PDF only when the owner says "redo" or "re-read".
+  - `status: short`: do the full deep read; it replaces the short note.
 
 ## 1. Read the PDF properly
 
@@ -62,6 +65,8 @@ date: <today>
 ---
 # <title>
 
+> **In short:** (3 lines the owner can scan) what it does · the one thing to distrust · what it means for our directions (or "nothing").
+
 ## Why this paper (3 lines)
 What question it asks, why anyone cares, and which of the owner's directions it touches.
 
@@ -95,7 +100,9 @@ abstract the body does not support).
 For each of 2-3 ideas:
 - **Idea:** one sentence.
 - **Why plausible:** which assumption or limitation it attacks.
-- **Already done?** the `paperhub search` you ran and what it showed (ids), or "not searched".
+- **Already done?** the searches you ran and what they showed (ids), or "not searched": local `paperhub search` (add
+  `--any` for a broad query; plain search needs every word) and `paperhub oasearch` (all of OpenAlex, any publisher;
+  at most 3 calls per idea, $0.001 each). Name the query and the total it returned.
 - **Cheapest test:** the smallest experiment or calculation that would show it is wrong.
 
 ## Learning roadmap
@@ -114,6 +121,12 @@ which parts to read, what to derive by hand, what to implement from scratch and 
 2-4 bullets, for the owner to judge.
 ```
 
+## 2b. Update the world context
+
+Extend `world-knowledge/daily/<today>.md` (40-line cap) with what this read changed for our directions and what the full text says about
+the field beyond its abstract (tag [full]), then revise `world-knowledge/state.md` if it shifts the picture (80-line cap).
+In batch mode the merge step does this once for the whole batch.
+
 ## 3. Report back (short)
 
 Path of the note, the one-sentence takeaway, the two most important entries from "Not verified", and which
@@ -126,5 +139,6 @@ Older 200-word notes live in the same folder. A deep read of such a paper replac
 
 ## If several papers are requested
 
-Do them one at a time, each with its own note. After the last one, add a short comparison (setting, assumptions,
-results) in the report, not in the notes. Stop after about 3 papers per request and ask before continuing.
+Up to 3 papers: do them one at a time, each with its own note, then add a short comparison (setting, assumptions, results)
+in the report, not in the notes. More than 3 (or a digest batch): follow `batch-brief.md` in this folder, which runs one reader per paper
+in parallel and merges the results.

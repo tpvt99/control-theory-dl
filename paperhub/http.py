@@ -6,8 +6,9 @@ _last = {}
 _session = requests.Session()   # keep-alive: reuse connections per host (faster, gentler on sites)
 
 
-def get(url, delay=1.0, stream=False, tries=6, timeout=60, **kw):
-    """Polite GET: per-host minimum delay; retries on 429/5xx and network timeouts."""
+def get(url, delay=1.0, stream=False, tries=6, timeout=60, headers=None, **kw):
+    """Polite GET: per-host minimum delay; retries on 429/5xx and network timeouts.
+    `headers` are added to the User-Agent (use them for API keys, so keys never appear in URLs or errors)."""
     host = url.split("/")[2]
     err = None
     for attempt in range(tries):
@@ -16,7 +17,7 @@ def get(url, delay=1.0, stream=False, tries=6, timeout=60, **kw):
             time.sleep(wait)
         _last[host] = time.time()
         try:
-            r = _session.get(url, headers={"User-Agent": UA}, timeout=timeout, stream=stream, **kw)
+            r = _session.get(url, headers={"User-Agent": UA, **(headers or {})}, timeout=timeout, stream=stream, **kw)
         except (requests.ConnectionError, requests.Timeout) as e:
             err = e
             time.sleep(10 * (attempt + 1))

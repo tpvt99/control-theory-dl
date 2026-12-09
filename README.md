@@ -30,7 +30,7 @@ Plan and progress log: `research/study-roadmap.md`.
 
 ```
 digests/            new papers, ranked, one file per run
-world-knowledge/    rolling summary of the field (state.md) and daily notes
+world-knowledge/    rolling summary of the field (state.md), daily notes and weekly syntheses
 research/
   directions.md     active directions, idea backlog, decision log   <- start here
   study-roadmap.md  what to learn, in what order

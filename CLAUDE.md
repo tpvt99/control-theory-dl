@@ -32,7 +32,7 @@ The rolling summary below is loaded into every session:
 - Study advice goes in `research/study-roadmap.md`.
 
 ## Skills (loaded when triggered)
-- `daily-digest`: "daily digest", "what's new", "update papers". Health checks, fetch, coverage, digest, notes.
+- `daily-digest`: "daily digest", "what's new", "update papers". Health checks, fetch, coverage, digest, gated deep reads (up to 20, in parallel), notes, weekly synthesis.
 - `deep-read`: "deep read X", "teach me / roadmap / how would I extend" a paper, "read today's papers". Writes `research/deepreads/...`.
 
 ## Questions about the corpus

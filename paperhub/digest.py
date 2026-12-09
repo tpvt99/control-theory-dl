@@ -88,6 +88,7 @@ def build(con, top=30, since=None, today=None):
     L.append(f"**New:** {len(arx)} arXiv papers" + (" (by submission date: " + ", ".join(f"{d}: {n}" for d, n in sorted(days.items())) + ")" if days else "")
              + (f", {len(ven)} venue papers" if ven else "") + f"  ·  since {cutoff}")
     L.append(f"**Adapters:** {health}")
+    L += _citing_section(cutoff)
     L += ["", f"## Top {min(top, len(arx))} for you (arXiv)", ""]
     for i, (s, hit, r) in enumerate(arx[:top], 1):
         L.append(f"{i}. **{r['title']}** — {short_authors(r['authors'])}  ")
@@ -97,10 +98,15 @@ def build(con, top=30, since=None, today=None):
         L.append("")
 
     if ven:
+        # a venue paper whose arXiv copy we already have was seen as an arXiv paper: list it once, not twice
+        dup = {x[2]["id"] for x in ven if _arxiv_copy(con, x[2])}
         L += ["## New venue papers", ""]
+        if dup:
+            L += [f"_{len(dup)} of them are already in the corpus as arXiv papers and are not listed again._", ""]
         by = {}
         for x in ven:
-            by.setdefault((x[2]["venue"], x[2]["year"]), []).append(x)
+            if x[2]["id"] not in dup:
+                by.setdefault((x[2]["venue"], x[2]["year"]), []).append(x)
         for (v, y), xs in sorted(by.items()):
             L.append(f"### {v} {y} — {len(xs)} new, top 15")
             for s, hit, r in xs[:15]:
@@ -123,6 +129,28 @@ def build(con, top=30, since=None, today=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(L))
     return out, len(arx), len(ven)
+
+
+def _citing_section(cutoff):
+    """New papers citing the watch.toml anchors (from `paperhub cites`), first seen since the cutoff."""
+    from . import cites
+    if not cites.RECORDS.exists():
+        return []
+    rows = cites.since(cutoff[:10])
+    L = ["", f"## New papers citing watched anchors ({len(rows)})", ""]
+    if not rows:
+        return L + ["_None since the previous digest (run `paperhub cites` before the digest)._"]
+    for r in rows:
+        L.append(f"- **{r['title']}** — {short_authors(r['authors'])} · {r['venue'] or '-'} {r['published'] or ''}"
+                 f" · [link]({r['url']}) · `{r.get('arxiv') or r['id']}`  ")
+        L.append(f"  cites: {'; '.join(r['cites'])}")
+    return L
+
+
+def _arxiv_copy(con, r):
+    """The arXiv record of a venue paper (OpenAlex links its arXiv PDF), if we have it."""
+    m = re.search(r"arxiv\.org/pdf/([^\s/?#]+?)(v\d+)?$", r["pdf_url"] or "")
+    return m and con.execute("SELECT 1 FROM papers WHERE id=?", (f"arxiv:{m.group(1)}",)).fetchone()
 
 
 def _health_line():

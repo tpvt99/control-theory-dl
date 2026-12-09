@@ -3,20 +3,9 @@ set OPENREVIEW_USER / OPENREVIEW_PASS and `pip install openreview-py`. The anony
 is bot-challenged, so only the official client is used. params: venueid = "ICLR.cc/2026/Conference"."""
 import os
 
+from ..env import load_dotenv as _load_dotenv
+
 CHECK = None   # needs credentials; checked only when they are set
-
-
-def _load_dotenv():
-    """Read KEY=VALUE lines from <repo>/.env (gitignored) into os.environ, without overriding."""
-    from ..db import ROOT
-    f = ROOT / ".env"
-    if not f.exists():
-        return
-    for line in f.read_text().splitlines():
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, v = line.split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
 _client = None

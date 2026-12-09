@@ -337,6 +337,16 @@ class Search(unittest.TestCase):
         self.src.execute("UPDATE papers SET abstract='now about pulsar' WHERE id='cvf:CVPR2026/c'")
         self.assertEqual(self.run_search("pulsar")[0], 1)    # abstract filled later -> index refreshed
 
+    def test_parallel_rebuilds_do_not_collide(self):
+        # several deep-read agents may rebuild the index at once; each must use its own temp file
+        import os
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(4) as ex:
+            list(ex.map(_build_index_in_child, [str(self.path)] * 8))
+        self.assertTrue(self.path.exists())
+        self.assertEqual(self.run_search("quasar")[0], 2)
+        self.assertEqual([f for f in os.listdir(self.tmp.name) if f.endswith(".tmp")], [])
+
 
 class Reading(unittest.TestCase):
     def test_paths_distinct_for_dotted_arxiv_ids(self):
@@ -369,6 +379,104 @@ class Trend(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             idx, _ = search.open_index(src, Path(d) / "s.db")
             self.assertEqual(trend.area_counts(idx, ['"agentic"', '"tool use"'])[("ICLR", 2026)], 12)
+
+# Trimmed real /works response (ICRA 2026, 2026-12-08): one paper with an arXiv copy, one without, one erratum.
+OPENALEX = """{"meta": {"count": 3, "cost_usd": 0.0001}, "results": [
+ {"id": "https://openalex.org/W4417080391", "doi": "https://doi.org/10.1109/icra57385.2026.11696546",
+  "title": "MolmoAct: Action Reasoning Models that can Reason in Space", "type": "article",
+  "authorships": [{"author": {"display_name": "Jason Lee"}}, {"author": {"display_name": "Jiafei Duan"}}],
+  "abstract_inverted_index": {"Reasoning": [0, 4], "is": [1], "essential": [2], "for": [3]},
+  "publication_date": "2026-06-01", "publication_year": 2026,
+  "ids": {"openalex": "https://openalex.org/W4417080391", "doi": "https://doi.org/10.1109/icra57385.2026.11696546",
+          "arxiv": "https://arxiv.org/abs/2508.07917"},
+  "primary_location": {"pdf_url": null, "source": {"display_name": "Proceedings - IEEE International Conference on Robotics and Automation/Proceedings"}}},
+ {"id": "https://openalex.org/W1", "doi": "https://doi.org/10.1109/x.1", "title": "A  Paywalled\\nPaper", "type": "article",
+  "authorships": [], "abstract_inverted_index": null, "publication_date": "2026-06-01", "publication_year": 2026,
+  "ids": {"openalex": "https://openalex.org/W1"}, "primary_location": {"pdf_url": null, "source": null}},
+ {"id": "https://openalex.org/W2", "title": "Correction to: something", "type": "erratum",
+  "ids": {}, "primary_location": {}}]}"""
+
+
+class OpenAlex(unittest.TestCase):
+    def test_parse_rebuilds_abstract_links_arxiv_and_skips_errata(self):
+        from paperhub.sources import openalex
+        ps = list(openalex.parse(OPENALEX, "ICRA", 2026))
+        self.assertEqual([p["id"] for p in ps], ["openalex:W4417080391", "openalex:W1"])
+        a, b = ps
+        self.assertEqual(a["abstract"], "Reasoning is essential for Reasoning")
+        self.assertEqual(a["pdf_url"], "https://arxiv.org/pdf/2508.07917")
+        self.assertEqual(a["authors"], "Jason Lee, Jiafei Duan")
+        self.assertEqual((a["venue"], a["year"], a["source"]), ("ICRA", 2026, "openalex"))
+        self.assertEqual(a["url"], "https://doi.org/10.1109/icra57385.2026.11696546")
+        self.assertEqual(b["title"], "A Paywalled Paper")
+        self.assertIsNone(b["pdf_url"])
+        self.assertIsNone(b["abstract"])
+
+    def test_arxiv_id_strips_version(self):
+        from paperhub.sources.openalex import arxiv_id
+        self.assertEqual(arxiv_id({"ids": {"arxiv": "https://arxiv.org/abs/2507.05240v3"}}), "2507.05240")
+        self.assertIsNone(arxiv_id({"ids": {}}))
+
+    def test_validate_allows_missing_pdfs_for_openalex(self):
+        from paperhub.checks import validate
+        from paperhub.sources import openalex
+        ps = list(openalex.parse(OPENALEX, "ICRA", 2026))
+        self.assertTrue(any("pdf_url" in p for p in validate(ps, 1, False)))          # default needs 90% PDFs
+        self.assertFalse(any("pdf_url" in p for p in validate(ps, 1, False, openalex.MIN_PDF)))
+
+
+class Cites(unittest.TestCase):
+    W = {"id": "https://openalex.org/W9", "title": "A citing paper", "type": "article", "authorships": [],
+         "publication_date": "2026-12-05", "publication_year": 2026, "ids": {"arxiv": "https://arxiv.org/abs/2612.00001"},
+         "primary_location": {}, "cited_by_count": 0,
+         "referenced_works": ["https://openalex.org/W1", "https://openalex.org/W77"]}
+
+    def test_merge_marks_anchors_and_keeps_first_seen(self):
+        from paperhub.cites import merge
+        recs = {}
+        new = merge(recs, [self.W], {"W1": "Base", "W2": "MSACL"}, "2026-12-08")
+        self.assertEqual(new, ["openalex:W9"])
+        r = recs["openalex:W9"]
+        self.assertEqual((r["cites"], r["first_seen"], r["arxiv"]), (["Base"], "2026-12-08", "arxiv:2612.00001"))
+        w2 = dict(self.W, referenced_works=["https://openalex.org/W2"])
+        self.assertEqual(merge(recs, [w2], {"W1": "Base", "W2": "MSACL"}, "2026-12-09"), [])   # not new again
+        self.assertEqual(recs["openalex:W9"]["cites"], ["Base", "MSACL"])                    # anchors unioned
+        self.assertEqual(recs["openalex:W9"]["first_seen"], "2026-12-08")
+
+    def test_first_run_dates_backlog_by_publication(self):
+        from paperhub.cites import merge
+        recs = {}
+        merge(recs, [self.W], {"W1": "Base"}, "2026-12-08", initial=True)
+        self.assertEqual(recs["openalex:W9"]["first_seen"], "2026-12-05")
+
+
+def _build_index_in_child(path):
+    """Module-level so ProcessPoolExecutor can pickle it: build the index from Search.ROWS in a new process."""
+    import sqlite3
+    from paperhub import search
+    src = sqlite3.connect(":memory:")
+    src.row_factory = sqlite3.Row
+    src.execute("CREATE TABLE papers (id, source, venue, year, title, authors, abstract, url, added_at)")
+    src.executemany("INSERT INTO papers VALUES (?,?,?,?,?,?,?,?, '2026-12-01 00:00:00')",
+                    [r + ("http://x",) for r in Search.ROWS])
+    search.build(src, Path(path))
+
+
+class ArxivPlan(unittest.TestCase):
+    def test_empty_recent_days_do_not_advance_catch_up(self):
+        # the API lags: days fetched with 0 papers must be retried, so the window starts from the last day with papers
+        import sqlite3
+        from paperhub import db
+        from paperhub.__main__ import arxiv_plan, OVERLAP_DAYS
+        con = sqlite3.connect(":memory:")
+        con.executescript(db.SCHEMA)
+        con.executemany("INSERT INTO fetch_log (source, day, seen, new) VALUES ('arxiv', ?, ?, ?)",
+                        [("2026-12-04", 539, 408), ("2026-12-05", 0, 0), ("2026-12-06", 0, 0),
+                         ("2026-12-07", 0, 0), ("2026-12-08", 0, 0)])
+        a = SimpleNamespace(day=None, frm=None, to=None)
+        d0, d1, _ = arxiv_plan(con, a, dt.date(2026, 12, 15))
+        self.assertEqual(d0, dt.date(2026, 12, 4) - dt.timedelta(days=OVERLAP_DAYS))
+        self.assertEqual(d1, dt.date(2026, 12, 15))
 
 
 if __name__ == "__main__":

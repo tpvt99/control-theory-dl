@@ -71,7 +71,7 @@ def report(con, today):
     for series, v in cfg.items():
         kind = v.get("kind")
         if kind == "arxiv":
-            r = con.execute("SELECT MAX(day) FROM fetch_log WHERE source='arxiv'").fetchone()[0]
+            r = con.execute("SELECT MAX(day) FROM fetch_log WHERE source='arxiv' AND seen > 0").fetchone()[0]
             rows.append((series, v["field"], kind, v["frequency"], f"last day fetched {r}", "OK" if r else "NOT SYNCED"))
             continue
         if kind not in KINDS:
@@ -85,7 +85,7 @@ def report(con, today):
                 flags.append(f"NOT SYNCED {y}")
             elif n < v.get("min_papers", 0):
                 flags.append(f"LOW {y} ({n}<{v['min_papers']})")
-            if n:
+            if n and v.get("abstracts", True):   # abstracts = false: the publisher withholds them, nothing to crawl
                 tot, have = con.execute("SELECT COUNT(*), COUNT(abstract) FROM papers WHERE venue=? AND year=?",
                                         (series, int(y))).fetchone()
                 if tot and have / tot < 0.9:

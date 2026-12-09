@@ -61,7 +61,10 @@ def cmd_sync(a):
             con.commit()
             bad += 1
             continue
-        probs = validate(papers, v.get("min_papers", 1), getattr(KINDS[v["kind"]], "HAS_ABSTRACTS", False))
+        mod = KINDS[v["kind"]]
+        probs = validate(papers, v.get("min_papers", 1),
+                         getattr(mod, "HAS_ABSTRACTS", False) and params.get("abstracts", v.get("abstracts", True)),
+                         getattr(mod, "MIN_PDF", 0.9))
         new = _ingest(papers, con)
         lines = store.merge_write(store.venue_path(name), papers) if papers else 0
         con.execute("INSERT OR REPLACE INTO fetch_log (source, day, seen, new) VALUES (?, ?, ?, ?)",
@@ -71,6 +74,9 @@ def cmd_sync(a):
               + (f"  !! {'; '.join(probs)}" if probs else ""))
     if bad:
         print(f"{bad} edition(s) failed")
+    if any(v["kind"] == "openalex" for _, _, v, _ in targets):
+        from .sources import openalex
+        print(f"OpenAlex cost this run: ${openalex.spent():.4f}" + ("" if openalex.has_key() else " (no API key: shared $0.10/day)"))
 
 
 def cmd_venues(a):
@@ -116,7 +122,9 @@ def arxiv_plan(con, a, today):
         return d, d, "single day"
     if a.frm:
         return parse_day(a.frm, today), parse_day(a.to, today) if a.to else today, "range"
-    last = con.execute("SELECT MAX(day) FROM fetch_log WHERE source='arxiv'").fetchone()[0]
+    # Only days that returned papers count: the API lags, so an empty recent day is retried next run
+    # instead of moving the catch-up window past it.
+    last = con.execute("SELECT MAX(day) FROM fetch_log WHERE source='arxiv' AND seen > 0").fetchone()[0]
     if last is None:
         return today - dt.timedelta(days=FIRST_RUN_DAYS), today, "first run"
     last_d = min(dt.date.fromisoformat(last), today)
@@ -383,6 +391,45 @@ def cmd_stats(a):
         print(f"{r['source']:10} {str(r['venue']):9} {r['year']}  papers={r['n']:6} abstracts={r['abs']:6} pdfs={r['pdfs']:5}")
 
 
+# ------------------------------------------------------------------ OpenAlex: citation watch, web search, impact
+def _oa_line(w):
+    from .sources.openalex import arxiv_id
+    loc = (w.get("primary_location") or {}).get("source") or {}
+    ax = arxiv_id(w)
+    venue = (loc.get("display_name") or "-")[:40]
+    ref = f"arxiv:{ax}" if ax else (w.get("doi") or w["id"]).replace("https://doi.org/", "doi:")
+    return f"[{w.get('publication_year')}] {w.get('title')}  ·  {venue}  ·  cited {w.get('cited_by_count')}  ·  {ref}"
+
+
+def cmd_cites(a):
+    from . import cites
+    from .sources import openalex
+    new, recs = cites.run(full=a.full)
+    print(f"[cites] {len(cites.anchors())} anchors, {len(recs)} citing papers known, {len(new)} new"
+          f"  (OpenAlex cost ${openalex.spent():.4f})")
+    for r in (new if not a.all else sorted(recs.values(), key=lambda r: r["published"] or "", reverse=True)):
+        print(f"  [{r['published']}] {r['title']}\n      cites: {'; '.join(r['cites'])}"
+              f"  ·  {r.get('arxiv') or r['url']}")
+
+
+def cmd_oasearch(a):
+    from .sources import openalex
+    since = f"{a.since}-01-01" if a.since and len(a.since) == 4 else a.since
+    total, works = openalex.search(" ".join(a.query), since=since, limit=a.limit,
+                                   sort="cited_by_count:desc" if a.cited else None)
+    print(f"{total} works in OpenAlex match: {' '.join(a.query)}" + (f" (since {since})" if since else "")
+          + f"  ·  top {len(works)} by {'citations' if a.cited else 'relevance'}  ·  cost ${openalex.spent():.4f}")
+    for i, w in enumerate(works, 1):
+        print(f"{i:3}. {_oa_line(w)}")
+
+
+def cmd_impact(a):
+    from .sources import openalex
+    for ref in a.ids:
+        w = openalex.lookup(ref)
+        print(f"{ref}: " + (_oa_line(w) + f"  ·  {w['id'].rsplit('/', 1)[-1]}" if w else "not found in OpenAlex"))
+
+
 def main():
     ap = argparse.ArgumentParser(prog="paperhub")
     sp = ap.add_subparsers(required=True)
@@ -454,6 +501,22 @@ def main():
     s.add_argument("--top", type=int, default=30)
     s.add_argument("--since", help="override cutoff (ISO time), default = previous digest")
     s.set_defaults(f=cmd_digest)
+
+    s = sp.add_parser("cites", help="new papers citing the anchors in watch.toml (OpenAlex)")
+    s.add_argument("--full", action="store_true", help="re-fetch all citing papers, not just the recent window")
+    s.add_argument("--all", action="store_true", help="list every known citing paper, not just new ones")
+    s.set_defaults(f=cmd_cites)
+
+    s = sp.add_parser("oasearch", help="search ALL of OpenAlex (any venue/publisher; $0.001 per call), for novelty checks")
+    s.add_argument("query", nargs="+")
+    s.add_argument("--since", help="YYYY or YYYY-MM-DD")
+    s.add_argument("--limit", type=int, default=15)
+    s.add_argument("--cited", action="store_true", help="sort by citation count instead of relevance")
+    s.set_defaults(f=cmd_oasearch)
+
+    s = sp.add_parser("impact", help="citation count + OpenAlex id for papers (arXiv id, DOI or W id; free)")
+    s.add_argument("ids", nargs="+")
+    s.set_defaults(f=cmd_impact)
 
     s = sp.add_parser("download", help="download PDFs (by ids, or filtered)")
     s.add_argument("ids", nargs="*", help="paper ids, e.g. arxiv:2611.01234")

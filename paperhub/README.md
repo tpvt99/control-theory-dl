@@ -22,8 +22,18 @@ Run as `uv run python -m paperhub <command>`.
 | `download [ids...] [--venue ICML --year 2026 --limit N]` | Download PDFs |
 | `rebuild [--fresh]` | Recreate `database/papers.db` from `database/records/` |
 | `stats` | Paper and abstract counts per venue |
+| `cites [--all] [--full]` | New papers citing the anchors in `watch.toml` (OpenAlex). Writes `database/records/citations.jsonl`; the digest lists the new ones |
+| `oasearch words... [--since 2023] [--cited] [--limit N]` | Search **all** of OpenAlex (every venue and publisher), for novelty checks. $0.001 per call |
+| `impact <arXiv id \| DOI \| W id>...` | Citation count and OpenAlex id (free). New arXiv papers appear in OpenAlex a few days late |
 
 Tests: `uv run python -m unittest discover -s tests`.
+
+## OpenAlex
+
+Key: `OPENALEX_API_KEY` in `.env` (free account, $1/day budget; without a key $0.10/day shared per IP). It is sent in a
+header, never in a URL. Prices (Nov 2026): list/filter $0.0001 per call, search $0.001, single paper free. A full day
+(venue sync, citation watch, a few novelty searches) costs well under $0.05; `sync` and `cites` print what they spent.
+A backfilled edition is dated by publication date so it doesn't flood the next digest.
 
 ## Venues
 
@@ -34,8 +44,8 @@ Edit `venues.toml`: each venue has frequency, expected release month, sanity flo
 |---|---|---|
 | arXiv: cs.LG cs.AI cs.RO cs.CL cs.CV stat.ML eess.SY math.OC | TMLR, JMLR | NeurIPS, ICML, ICLR, AISTATS, UAI, COLT, L4DC, CoRL, RSS, CVPR, ICCV, ECCV, WACV, ACL, EMNLP, NAACL, EACL, Findings |
 
-Not covered (paywalled or no adapter yet): ICRA, IROS, CDC, ACC, IEEE TAC, Automatica, T-RO, AAAI, IJCAI. Much of that work
-is on arXiv. ICLR has full abstracts and reviews only through OpenReview; `proceedings.iclr.cc` gives titles and PDFs
+Paywalled venues via OpenAlex (metadata + abstracts, CC0; PDF only when an arXiv copy exists): ICRA, IROS, RA-L, T-RO,
+CDC, ACC, IEEE TAC, Automatica (Automatica: Elsevier withholds most abstracts). Not covered: AAAI, IJCAI. ICLR has full abstracts and reviews only through OpenReview; `proceedings.iclr.cc` gives titles and PDFs
 without login.
 
 ## Pacing the reading

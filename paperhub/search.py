@@ -6,6 +6,7 @@ never takes a write lock on papers.db, so it is safe while a fetch or abstract c
 Words match exactly (plus prefixes, so "segmentation" also finds "segmentations"): Porter stemming was
 tried and rejected because it folds "segmentation" into "segment" and floods results with unrelated
 chain-of-thought "segments" papers. Ranking is BM25 with title matches weighted above abstract matches."""
+import os
 import re
 import sqlite3
 
@@ -22,9 +23,11 @@ def signature(con):
 
 def build(src, path):
     """(Re)create the FTS index at `path` from the papers table of connection `src`."""
-    tmp = path.with_suffix(".tmp")
+    # One temp file per process: parallel readers may rebuild at the same time, and a shared temp file
+    # let one build delete or overwrite another's ("disk I/O error"). The final replace is atomic.
+    path.parent.mkdir(exist_ok=True)
+    tmp = path.with_name(f"{path.stem}.{os.getpid()}.tmp")
     tmp.unlink(missing_ok=True)
-    tmp.parent.mkdir(exist_ok=True)
     out = sqlite3.connect(tmp)
     out.executescript("""
         CREATE VIRTUAL TABLE papers_fts USING fts5(

@@ -13,7 +13,7 @@ from .http import get
 HEALTH = ROOT / "database" / "health.json"
 
 
-def validate(papers, min_papers, abstracts=False):
+def validate(papers, min_papers, abstracts=False, min_pdf=0.9):
     """Problems with one fetch result (empty list = looks healthy)."""
     probs = []
     n = len(papers)
@@ -24,7 +24,7 @@ def validate(papers, min_papers, abstracts=False):
     ids = [p["id"] for p in papers]
     if len(set(ids)) != n:
         probs.append(f"{n - len(set(ids))} duplicate ids")
-    needs = [("title", 1.0), ("authors", 0.95), ("pdf_url", 0.9), ("url", 1.0)]
+    needs = [("title", 1.0), ("authors", 0.95), ("pdf_url", min_pdf), ("url", 1.0)]
     if abstracts:   # adapters declaring HAS_ABSTRACTS must actually deliver them
         needs.append(("abstract", 0.9))
     for field, need in needs:
@@ -49,7 +49,7 @@ def run_all(kinds=None):
     from .sources.arxiv import fetch_day
     targets = []
     if not kinds or "arxiv" in kinds:
-        targets.append(("arxiv", lambda: list(fetch_day(["eess.SY"], "20261130")), 10, True))
+        targets.append(("arxiv", lambda: list(fetch_day(["eess.SY"], "20261130")), 10, True, 0.9))
     for kind, mod in KINDS.items():
         if kinds and kind not in kinds:
             continue
@@ -57,12 +57,12 @@ def run_all(kinds=None):
         if c is None:
             continue
         targets.append((kind, (lambda m=mod, c=c: list(m.fetch(c["series"], c["year"], c["params"]))),
-                        c["min_papers"], getattr(mod, "HAS_ABSTRACTS", False)))
+                        c["min_papers"], getattr(mod, "HAS_ABSTRACTS", False), getattr(mod, "MIN_PDF", 0.9)))
     results = {}
-    for kind, run, min_n, has_abs in targets:
+    for kind, run, min_n, has_abs, min_pdf in targets:
         try:
             papers = run()
-            probs = validate(papers, min_n, has_abs)
+            probs = validate(papers, min_n, has_abs, min_pdf)
             sample = random.choice([p for p in papers if p.get("pdf_url")] or [None])
             if sample and not pdf_ok(sample["pdf_url"]):
                 probs.append(f"PDF link did not return a PDF: {sample['pdf_url']}")
