@@ -4,7 +4,7 @@ title: "TNODEV: Toolbox for Neural ODE Verification"
 venue: TMLR 2026
 pdf: raw-data/pdfs/openreview/TMLR/2026/3lbdS0A1N5.pdf
 status: done
-read: full text (44 pages: body pp.1-13, appendices A-F pp.17-44)
+read: "full text (44 pages: body pp.1-13, appendices A-F pp.17-44)"
 date: 2026-12-08
 ---
 # TNODEV: Toolbox for Neural ODE Verification

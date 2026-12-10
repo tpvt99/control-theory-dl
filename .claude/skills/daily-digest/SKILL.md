@@ -136,7 +136,10 @@ Rules and layout: `experiments/README.md`. Experiments are per idea (backlog row
    and add a Direction-log line. Larger runs get `needs-owner` with the exact command and an estimated time.
    Cross-check every new script against one independent identity or a known value from a paper, as
    `I4-discount-lqr` does, and state that check in the README.
-5. Wording: results are "our experiment shows (exact setting)", never more general than the setting run.
+5. **Decide after every round** (stopping rules in `experiments/README.md`, "When to stop"): escalate one rung, or stop as
+   answered / already known / not worth it. Novelty check before any escalation. At most 3 rounds per rung; never loop
+   until a result looks positive.
+6. Wording: results are "our experiment shows (exact setting)", never more general than the setting run.
 
 ## 8. Update the world context
 
@@ -148,7 +151,8 @@ rising or repeating across the last days, prune stale lines, keep it at 80 lines
 
 - Write `world-knowledge/weekly/<today>.md` (at most 60 lines): what changed this week for each direction and candidate (A, B1-B4),
   the ideas that kept coming back, and the 3 notes from this week most worth the owner's study time.
-- **Experiments:** for each one not `dropped`, is it still the cheapest test of its row? Park any untouched for 3 weeks; list the
+- **Experiments:** for each one not `dropped`, is it still the cheapest test of its row? Park any untouched for 3 weeks, and any
+  rung past 3 rounds or its time box without a decision (say what is still unclear); list the
   `needs-owner` ones with their commands, so the owner can schedule them.
 - **Backlog hygiene:** keep about 25 live rows (not `parked` or `dropped`). Park rows untouched for 3 weeks, merge rows that turned out to
   ask the same question, and log each change.

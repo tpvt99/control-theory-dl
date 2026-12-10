@@ -202,50 +202,77 @@ min_papers = 1000
 desc = "Findings of ACL/EMNLP/NAACL/EACL: accepted-to-Findings papers (lower bar than main, large)."
 editions = { 2025 = { collection = "2025.findings", volumes = ["acl", "emnlp", "naacl"] }, 2026 = { collection = "2026.findings", volumes = ["eacl", "acl", "emnlp"] } }
 
-# ---------------------------------------------------------------- Known gaps (no adapter)
-# Listed so `paperhub venues` shows what is NOT covered. Most of these papers are also on arXiv.
+# ---------------------------------------------------------------- Paywalled venues via OpenAlex (metadata + abstracts, CC0)
 [ICRA]
-kind = "none"
+kind = "openalex"
 field = "Robotics"
 frequency = "yearly"
-desc = "IEEE ICRA: paywalled (IEEE Xplore). Covered via arXiv cs.RO."
+release = 8
+min_papers = 1200
+desc = "IEEE ICRA (May/Jun). Paywalled at IEEE; metadata + abstracts via OpenAlex, PDF only when an arXiv copy exists."
+editions = { 2024 = { source = "S4210217939" }, 2025 = { source = "S4210217939" }, 2026 = { source = "S4210217939" } }
 
 [IROS]
-kind = "none"
+kind = "openalex"
 field = "Robotics"
 frequency = "yearly"
-desc = "IEEE/RSJ IROS: paywalled. Covered via arXiv cs.RO."
+release = 11
+min_papers = 1200
+desc = "IEEE/RSJ IROS (Oct). Via OpenAlex; PDF only when an arXiv copy exists."
+editions = { 2024 = { source = "S4393918188" }, 2025 = { source = "S4393918188" }, 2026 = { source = "S4393918188" } }
 
-[CDC]
-kind = "none"
-field = "Control"
-frequency = "yearly"
-desc = "IEEE Conference on Decision and Control: paywalled. Covered via arXiv eess.SY / math.OC."
-
-[ACC]
-kind = "none"
-field = "Control"
-frequency = "yearly"
-desc = "American Control Conference: paywalled. Covered via arXiv eess.SY."
-
-[IEEE-TAC]
-kind = "none"
-field = "Control"
+[RA-L]
+kind = "openalex"
+field = "Robotics"
 frequency = "monthly"
-desc = "IEEE Transactions on Automatic Control: paywalled. TODO: metadata via Crossref/OpenAlex."
-
-[Automatica]
-kind = "none"
-field = "Control"
-frequency = "monthly"
-desc = "Automatica (Elsevier): paywalled. TODO: metadata via Crossref/OpenAlex."
+min_papers = 1200
+desc = "IEEE Robotics and Automation Letters (rolling journal). Via OpenAlex."
+editions = { 2024 = { source = "S4210169774" }, 2025 = { source = "S4210169774" }, 2026 = { source = "S4210169774" } }
 
 [T-RO]
-kind = "none"
+kind = "openalex"
 field = "Robotics"
 frequency = "monthly"
-desc = "IEEE Transactions on Robotics: paywalled. TODO: metadata via Crossref/OpenAlex."
+min_papers = 200
+desc = "IEEE Transactions on Robotics. Via OpenAlex."
+editions = { 2024 = { source = "S144620930" }, 2025 = { source = "S144620930" }, 2026 = { source = "S144620930" } }
 
+[CDC]
+kind = "openalex"
+field = "Control"
+frequency = "yearly"
+release = 14
+min_papers = 800
+desc = "IEEE Conference on Decision and Control (Dec; indexed by OpenAlex a few weeks later). Via OpenAlex."
+editions = { 2024 = { source = "S4210221977" }, 2025 = { source = "S4210221977" }, 2026 = { source = "S4210221977" } }
+
+[ACC]
+kind = "openalex"
+field = "Control"
+frequency = "yearly"
+release = 8
+min_papers = 500
+desc = "American Control Conference (Jun/Jul). Via OpenAlex. 2026 not in OpenAlex as of 2026-12-08."
+editions = { 2024 = { source = "S4210168941" }, 2025 = { source = "S4210168941" }, 2026 = { source = "S4210168941" } }
+
+[IEEE-TAC]
+kind = "openalex"
+field = "Control"
+frequency = "monthly"
+min_papers = 500
+desc = "IEEE Transactions on Automatic Control. Via OpenAlex."
+editions = { 2024 = { source = "S184954342" }, 2025 = { source = "S184954342" }, 2026 = { source = "S184954342" } }
+
+[Automatica]
+kind = "openalex"
+field = "Control"
+frequency = "monthly"
+min_papers = 400
+abstracts = false
+desc = "Automatica (Elsevier). Via OpenAlex: titles and authors; Elsevier withholds most abstracts (~25% present)."
+editions = { 2024 = { source = "S51360982" }, 2025 = { source = "S51360982" }, 2026 = { source = "S51360982" } }
+
+# ---------------------------------------------------------------- Known gaps (no adapter)
 [AAAI]
 kind = "none"
 field = "ML"

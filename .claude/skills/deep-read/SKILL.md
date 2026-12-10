@@ -53,14 +53,16 @@ Rules that matter more than the format:
 
 ### Template
 
+Front matter is YAML: put any value containing ": " or a quote in double quotes (escape an inner " as \"), or it will not parse.
+
 ```
 ---
 id: <id>
-title: <title>
+title: "<title>"
 venue: <venue year>
 pdf: <path>
 status: done
-read: full text | partial (say which sections)
+read: full text | "partial (say which sections)"
 date: <today>
 ---
 # <title>

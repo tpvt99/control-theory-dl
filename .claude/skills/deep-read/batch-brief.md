@@ -30,7 +30,9 @@ start the next paper each time a reader finishes. Prompt for each reader:
 > (5) 1-3 candidate questions, each marked "new" or "matches I<n>".
 
 ## 3. Merge (main session, after every reader has reported)
-1. Check that every note exists and has `status: done`.
+1. Check that every note exists, has `status: done`, and that its front matter parses as YAML
+   (`uv run --with pyyaml python -c "import sys,yaml; [yaml.safe_load(open(f).read().split('---')[1]) for f in sys.argv[1:]]" <notes>`);
+   quote any value with ": " that breaks it.
 2. **Repeats:** an idea proposed by 3 or more readers (or seen in 3+ digests or notes) gets a crowding check (`paperhub search --any` and `paperhub oasearch`, 2-3 queries each)
    before any backlog row is added or kept. Record what it found in the row's status (example: I23 on 2026-12-07).
 3. Backlog: update existing rows (new source, status) before adding new ones. Add rows only for ideas that touch a direction, Track A/B or

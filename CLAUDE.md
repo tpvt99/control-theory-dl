@@ -5,10 +5,10 @@ find research directions (control + learning with guarantees, robot learning, RL
 Workflow and file map: `README.md`. Command reference: `paperhub/README.md` (run everything as `uv run python -m paperhub <cmd>`).
 
 ## Hard rules
-- **Never read, print, copy or search `.env`** (OpenReview login). `.claude/settings.json` blocks it; do not look for ways around it.
+- **Never read, print, copy or search `.env`** (OpenReview login, OpenAlex key). `.claude/settings.json` blocks it; do not look for ways around it.
   If a command's output could contain credentials, filter it.
 - **Never invent content.** If something is not in the paper, write "not stated". Don't cite papers or books from memory as if checked:
-  cite only the paper's own references or papers found with `paperhub search` (by id).
+  cite only the paper's own references or papers found with `paperhub search` or `paperhub oasearch` (by id).
 - You read abstracts or text; you did not re-derive proofs. Say what you verified and what you did not.
 - Don't run `rebuild --fresh`, `sync` or `digest` while a fetch or `abstracts` crawl is running (shared database).
 - Fetch on one machine at a time; `git pull` first. Commit only when asked; never push without asking.
@@ -27,12 +27,14 @@ The rolling summary below is loaded into every session:
 `research/directions.md` holds the active directions, the **Idea backlog** and a log. `research/archive/first-step.md` is the original chat transcript; never edit it.
 - **Every research suggestion you make** (digest, deep read, survey or chat) gets a backlog row in the same session, with source, status and a cheap test.
   If it already has a row, update that row. Do not merge different ideas.
-- An idea becomes an active direction only after a novelty check (corpus and web) and the owner's agreement. Then it may get `research/proposals/<name>.md`.
+- An idea becomes an active direction only after a novelty check (corpus, `paperhub oasearch` and web) and the owner's agreement. Then it may get `research/proposals/<name>.md`.
 - Log every change of status and tell the owner. Keep `[topics.active_directions]` in `interests.toml` in sync with the active directions.
 - Study advice goes in `research/study-roadmap.md`.
+- Experiments are one per idea (backlog row), in `experiments/<row>-<name>/`; rules (hypotheses before running, what may run
+  without asking) in `experiments/README.md`. Results update the row's status and the Direction log.
 
 ## Skills (loaded when triggered)
-- `daily-digest`: "daily digest", "what's new", "update papers". Health checks, fetch, coverage, digest, gated deep reads (up to 20, in parallel), notes, weekly synthesis.
+- `daily-digest`: "daily digest", "what's new", "update papers". Health checks, fetch, citation watch, digest, gated deep reads (up to 20, in parallel), ideas → experiments, notes, weekly synthesis.
 - `deep-read`: "deep read X", "teach me / roadmap / how would I extend" a paper, "read today's papers". Writes `research/deepreads/...`.
 
 ## Questions about the corpus

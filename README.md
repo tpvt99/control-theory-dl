@@ -11,8 +11,9 @@ Claude Code does the fetching and drafts the notes. I do the understanding, the 
 | 2. Big picture | (updated by Claude after a digest, survey or deep read) | `world-knowledge/` | read `state.md` weekly |
 | 3. Questions | "log this idea", "has this been done?" | `research/directions.md` | choose what to pursue |
 | 4. Study | "deep read <paper>", "read today's papers", "survey <topic>" | `research/deepreads/`, `research/surveys/` | derive and reproduce, not only read |
+| 4b. Test | (daily digest step 7b, or "test idea I<n>") | `experiments/` | run the `needs-owner` ones; read verdicts |
 | 5. Propose | "write a proposal for <idea>" | `research/proposals/` | try to prove the idea wrong |
-| 6. Build | "set up the experiment for <proposal>" | `experiments/<name>/` (not created yet) | run it, check the numbers, write |
+| 6. Build | "set up the full experiment for <proposal>" | `experiments/<row>-<name>/` (larger, `needs-owner`) | run it, check the numbers, write |
 
 **An idea moves forward only through gates:** backlog -> novelty check (corpus and web) -> active direction (my decision)
 -> one-page proposal -> cheapest experiment -> paper.
@@ -31,6 +32,7 @@ Plan and progress log: `research/study-roadmap.md`.
 ```
 digests/            new papers, ranked, one file per run
 world-knowledge/    rolling summary of the field (state.md), daily notes and weekly syntheses
+experiments/        one folder per idea (backlog row): hypotheses, run.py, generated results; index in experiments/README.md
 research/
   directions.md     active directions, idea backlog, decision log   <- start here
   study-roadmap.md  what to learn, in what order

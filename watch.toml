@@ -1,0 +1,46 @@
+# Anchor papers for the daily citation watch (`paperhub cites`). A new paper citing one of these is the most
+# likely place for a scoop of Track A. `openalex` = OpenAlex work id (resolve with `paperhub impact <arxiv id>`
+# or `paperhub oasearch "<title>"`). Keep the list short: well-cited foundations add many weekly hits.
+# `why` says why it is watched (shown in the digest).
+
+[[anchor]]
+name = "Base paper: generalized Lyapunov certificates for RL (Long, Cortés, Atanasov)"
+ref = "openreview:N67DlqK5C4"
+openalex = "W4416143225"
+why = "Track A base paper (1b)"
+
+[[anchor]]
+name = "MSACL: multi-step actor-critic with Lyapunov certificates"
+ref = "arxiv:2512.24955"
+openalex = "W7117961497"
+why = "closest method to 1b"
+
+[[anchor]]
+name = "Learning maximal Lyapunov functions for deep-RL controllers"
+ref = "arxiv:2611.37732"
+openalex = "W7241603115"
+why = "region of attraction for RL policies (1b, I3)"
+
+[[anchor]]
+name = "Sharp sample complexity for Lyapunov-based control of unknown systems"
+ref = "arxiv:2612.00518"
+openalex = "W7242030188"
+why = "certify from data (1c)"
+
+[[anchor]]
+name = "How and why to train your control barrier-value function"
+ref = "arxiv:2612.06244"
+openalex = "W7242605055"
+why = "RL value as certificate (I25, I26)"
+
+[[anchor]]
+name = "Safe model-based RL with stability guarantees (Berkenkamp 2017)"
+ref = "arxiv:1705.08551"
+openalex = "W2618318883"
+why = "foundation of Track A; many citers, filter by relevance"
+
+[[anchor]]
+name = "Neural Lyapunov Control (Chang, Roohi, Gao 2019)"
+ref = "arxiv:2005.00611"
+openalex = "W2970795963"
+why = "foundation of Track A"
